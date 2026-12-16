@@ -398,6 +398,16 @@ class ViewGeom:
         self.mask = mask
 
     @property
+    def tp_r(self):
+        """Tangent-point radius of each ray: distance of its line's closest approach to
+        the origin, which may lie behind the ray start.  Shape `self.shape`"""
+        starts = tr.broadcast_to(self.ray_starts, self.rays.shape)
+        return (
+            tr.linalg.cross(starts, self.rays, dim=-1).norm(dim=-1)
+            / self.rays.norm(dim=-1)
+        )
+
+    @property
     def mask(self):
         """Per-pixel boolean mask of shape `self.shape` (True = keep).
 

@@ -182,3 +182,9 @@ def test_viewgeom():
     )
     # generate wireframe
     g._wireframe
+
+    # tangent-point radius: rays along -x offset by 2 in y, and the cone's centre ray
+    g = ViewGeom(ray_starts=((10., 2, 0), (10., 0, 3)), rays=((-1., 0, 0), (1., 0, 0)))
+    assert check(g.tp_r, tr.tensor((2., 3.)))
+    g = ConeCircGeom((3, 4), (5, 0, 0), (-1, 0, 0), (0, 1, 0), fov=(0, 10))
+    assert check(g.tp_r[0], tr.zeros(4))
