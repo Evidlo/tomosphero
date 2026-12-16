@@ -129,9 +129,9 @@ def test_conerectgeom():
 
 
 def test_conecircgeom():
-    g = ConeCircGeom((11, 11), (1, 0, 0), (-1, 0, 0), (0, 1, 0), fov=(0, 45))
+    g = ConeCircGeom((11, 10), (1, 0, 0), (-1, 0, 0), (0, 1, 0), fov=(0, 45))
 
-    # check fov angles
+    # check fov angles: azimuths 0 and 5 of 10 are opposite
     assert check(tr.dot(g.rays[-1, 0], g.rays[-1, 5]), tr.cos(tr.deg2rad(g.fov[1])))
     # check look dir
     assert check(g.rays[0, 0], g.lookdir)
@@ -142,6 +142,13 @@ def test_conecircgeom():
     assert check(g.rays[0, 0], g.lookdir)
     # generate wireframe
     g._wireframe
+
+    # log radial spacing spans the fov limits with a constant ratio
+    g = ConeCircGeom((5, 4), (1, 0, 0), (-1, 0, 0), (0, 1, 0), fov=(2, 40), spacing='log')
+    assert check(g.r[[0, -1]], tr.tan(tr.deg2rad(tr.tensor([1.0, 20.0]))))
+    assert check(g.r[1:] / g.r[:-1], (g.r[1] / g.r[0]).expand(4))
+    # no repeated azimuth
+    assert not check(g.rays[-1, 0], g.rays[-1, -1])
 
 def test_parallelgeom():
     g = ParallelGeom((11, 11), (4, 0, 1), size=(2, 3))

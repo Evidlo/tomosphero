@@ -770,11 +770,12 @@ class ConeCircGeom(ConeRectGeom):
         if spacing == 'lin':
             self.r = tr.linspace(*rlim, self.shape[0])
         elif spacing == 'log':
-            self.r = tr.logspace(*rlim, self.shape[0])
+            self.r = tr.exp(tr.linspace(*tr.log(tr.stack(rlim)), self.shape[0]))
         else:
             raise ValueError(f"Invalid spacing {spacing}")
 
-        self.theta = tr.linspace(0, 2 * tr.pi, self.shape[1]) + tr.pi / 2
+        # azimuths cover [0, 2π) without repeating the first at 2π
+        self.theta = tr.linspace(0, 2 * tr.pi, self.shape[1] + 1)[:-1] + tr.pi / 2
 
     @property
     def rays(self):
